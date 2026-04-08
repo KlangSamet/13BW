@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Beer Trek '26</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#09090b">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#09090b;--s1:#18181b;--s2:#27272a;--s3:#3f3f46;--t1:#fafafa;--t2:#d4d4d8;--t3:#a1a1aa;--t4:#71717a;--t5:#52525b;--amber:#f59e0b;--emerald:#10b981;--blue:#3b82f6;--red:#f87171;--link:#60a5fa}
+body{background:var(--bg);color:var(--t2);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',sans-serif;min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+header{position:sticky;top:0;z-index:40;background:rgba(24,24,27,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(63,63,70,.5)}
+.hdr{max-width:640px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.hdr-left h1{font-size:18px;font-weight:900;color:var(--amber);display:flex;align-items:center;gap:8px;letter-spacing:-.02em}
+.hdr-left p{font-size:10px;color:var(--t4);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.pill{background:var(--s2);border:1px solid var(--s3);border-radius:10px;padding:6px 12px;text-align:center}
+.pill b{font-size:14px;font-weight:900;color:var(--t2)}
+.pill span{font-size:14px;font-weight:900;color:var(--t5)}
+.btn-icon{background:var(--s2);border:1px solid var(--s3);border-radius:10px;padding:8px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;border:1px solid var(--s3)}
+.btn-icon .badge{position:absolute;top:-4px;right:-4px;background:var(--amber);color:#000;font-size:9px;font-weight:900;border-radius:99px;width:16px;height:16px;display:flex;align-items:center;justify-content:center}
+main{max-width:640px;margin:0 auto;padding:16px 16px 100px}
+.tab{display:none;flex-direction:column;gap:16px}
+.tab.active{display:flex}
+nav.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:640px;background:rgba(24,24,27,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid rgba(63,63,70,.5);display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+.bnav button{flex:1;padding:10px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer}
+.bnav button span.lbl{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+/* Route cards */
+.day-card{background:var(--s1);border-radius:16px;border:1px solid var(--s2);overflow:hidden}
+.day-head{padding:20px 20px 0}
+.day-head .tag{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.day-head h2{font-size:20px;font-weight:900;color:var(--t1)}
+.day-head .km{font-size:13px;color:var(--t4);font-weight:700;margin-top:4px}
+.vtl{padding:16px 20px 4px}
+.vtl-row{display:flex;gap:12px;position:relative}
+.vtl-track{display:flex;flex-direction:column;align-items:center;width:20px;flex-shrink:0}
+.vtl-dot{width:10px;height:10px;border-radius:99px;z-index:2;flex-shrink:0}
+.vtl-line{width:2px;flex:1;background:var(--s2);min-height:28px}
+.vtl-content{flex:1}
+.vtl-name{font-size:14px;font-weight:800}
+.vtl-tag{font-size:9px;font-weight:800;border-radius:6px;padding:2px 6px;letter-spacing:.04em;text-transform:uppercase;display:inline-block;margin-left:8px}
+.vtl-stops{font-size:11px;font-weight:700;color:var(--t3);margin-left:8px}
+.vtl-dist{font-size:11px;color:var(--t5);font-weight:600;display:flex;align-items:center;gap:4px;margin-top:2px}
+.day-vibe{padding:12px 20px 20px}
+.day-vibe p{font-size:13px;color:var(--t4);line-height:1.6}
+.day4{background:var(--s1);border-radius:16px;border:1px solid var(--s2);padding:20px;opacity:.7}
+.day4 h2{font-size:17px;font-weight:900;color:var(--t3);margin-top:4px}
+.day4 .sub{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.day4 .sub span{font-size:11px;font-weight:800;color:var(--t4);letter-spacing:.06em;text-transform:uppercase}
+.day4 p.desc{font-size:13px;color:var(--t5);margin-top:6px;line-height:1.5}
+/* Stops */
+.stops-line{position:absolute;top:32px;bottom:32px;left:17px;width:3px;background:var(--s2);border-radius:4px;z-index:0}
+.stops-hint{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--t5);text-align:center;margin-bottom:16px}
+.loc-marker{display:flex;align-items:center;padding:8px 0 12px;position:relative;z-index:10}
+.loc-dot{width:38px;display:flex;justify-content:center;flex-shrink:0}
+.loc-dot div{width:11px;height:11px;border-radius:99px;background:var(--t5);box-shadow:0 0 0 4px var(--bg)}
+.loc-pill{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);background:var(--s1);padding:6px 12px;border-radius:10px;border:1px solid var(--s2);display:flex;align-items:center;gap:8px}
+.loc-pill .sep{width:3px;height:3px;border-radius:99px;background:var(--s3)}
+.bcard{position:relative;z-index:10;margin-bottom:10px;margin-left:8px;background:var(--s1);border-radius:14px;border:1px solid var(--s2);overflow:hidden;transition:opacity .2s}
+.bcard.visited{opacity:.45}
+.bcard-hdr{padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.cb{width:26px;height:26px;border-radius:7px;border:2px solid var(--s3);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .15s}
+.cb.on{background:var(--amber);border-color:var(--amber)}
+.bcard-title{display:flex;align-items:center;gap:6px}
+.bcard-title h3{font-size:15px;font-weight:900;margin:0;line-height:1.3}
+.bcard-loc{font-size:11px;font-weight:700;color:var(--t4);margin:3px 0 0}
+.bcard-chev{transition:transform .2s;flex-shrink:0;margin-left:auto}
+.bcard-body{padding:14px;border-top:1px solid rgba(63,63,70,.4);display:none}
+.bcard-body.open{display:block}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tag-pill{display:inline-flex;align-items:center;gap:5px;background:var(--s2);padding:5px 8px;border-radius:7px;font-size:11px;font-weight:700;color:var(--t2)}
+a.tag-pill{color:var(--link);text-decoration:none}
+.info-block{margin-top:12px}
+.info-block .lbl{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.info-block .lbl span{font-size:11px;font-weight:800;color:var(--t3);letter-spacing:.04em;text-transform:uppercase}
+.info-block p{font-size:14px;color:var(--t3);line-height:1.55;padding-left:20px}
+.warn{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);border-radius:10px;padding:12px;margin-top:12px;display:flex;gap:10px}
+.warn .wlbl{font-size:10px;font-weight:900;color:var(--red);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.warn p{font-size:13px;color:#fca5a5;line-height:1.5}
+.maps-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding:12px 16px;border-radius:12px;color:#000;font-size:14px;font-weight:900;text-decoration:none}
+textarea.note{width:100%;margin-top:12px;padding:12px;border-radius:10px;border:1px solid var(--s3);background:var(--s2);color:var(--t2);font-size:16px;resize:none;height:72px;outline:none;font-family:inherit}
+textarea.note:focus{border-color:var(--amber);box-shadow:0 0 0 2px rgba(245,158,11,.15)}
+/* Drawer */
+.overlay{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;justify-content:flex-end}
+.overlay.open{display:flex}
+.overlay-bg{position:absolute;inset:0;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.drawer{position:relative;background:var(--s1);border-radius:20px 20px 0 0;max-height:85vh;max-height:85dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.drawer-handle{display:flex;justify-content:center;padding:10px 0 0}
+.drawer-handle div{width:36px;height:4px;border-radius:4px;background:var(--s3)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:12px 20px 16px;border-bottom:1px solid var(--s2)}
+.drawer-head h2{font-size:18px;font-weight:900;color:var(--t1);display:flex;align-items:center;gap:8px}
+.drawer-head p{font-size:12px;color:var(--t4);margin:4px 0 0;font-weight:600}
+.prog-bar{height:3px;background:var(--s2)}
+.prog-fill{height:3px;background:var(--amber);border-radius:4px;transition:width .3s}
+.pack-group{margin-bottom:24px}
+.pack-group .cat{font-size:10px;font-weight:800;color:var(--t5);letter-spacing:.1em;text-transform:uppercase;margin:0 0 10px}
+.pack-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer}
+.pack-item.done{background:rgba(245,158,11,.04)}
+.pcb{width:22px;height:22px;border-radius:6px;border:2px solid var(--s3);background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.pcb.on{background:var(--amber);border-color:var(--amber)}
+.pack-item .txt{font-size:14px;font-weight:600;color:var(--t2);line-height:1.4;transition:all .15s}
+.pack-item.done .txt{font-weight:500;color:var(--t5);text-decoration:line-through}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr">
+    <div class="hdr-left">
+      <h1><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 11h1a3 3 0 010 6h-1"/><path d="M9 12v6"/><path d="M13 12v6"/><path d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 010-5c.78 0 1.57.5 2.5.5S9.44 3 11 3s2 .5 3 .5 1.72-.5 2.5-.5a2.5 2.5 0 010 5c-.78 0-1.5-.5-2.5-.5z"/><path d="M5 8v12a2 2 0 002 2h8a2 2 0 002-2V8"/></svg> Beer Trek '26</h1>
+      <p>Memmelsdorf — Strullendorf</p>
+    </div>
+    <div class="hdr-right">
+      <div class="pill"><b id="vcount">0</b><span>/18</span></div>
+      <button class="btn-icon" onclick="openDrawer()" aria-label="Packing list">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10a4 4 0 014-4h8a4 4 0 014 4v10a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M9 6V4a2 2 0 012-2h2a2 2 0 012 2v2"/><path d="M8 21v-5a2 2 0 012-2h4a2 2 0 012 2v5"/></svg>
+        <span class="badge" id="pack-badge" style="display:none">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="tab active" id="tab-route"></div>
+  <div class="tab" id="tab-stops"></div>
+</main>
+
+<nav class="bnav">
+  <button onclick="switchTab('route')" id="btn-route">
+    <svg id="ic-route" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88"/></svg>
+    <span class="lbl" id="lbl-route" style="color:#f59e0b">Route</span>
+  </button>
+  <button onclick="switchTab('stops')" id="btn-stops">
+    <svg id="ic-stops" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 11h1a3 3 0 010 6h-1"/><path d="M9 12v6"/><path d="M13 12v6"/><path d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 010-5c.78 0 1.57.5 2.5.5S9.44 3 11 3s2 .5 3 .5 1.72-.5 2.5-.5a2.5 2.5 0 010 5c-.78 0-1.5-.5-2.5-.5z"/><path d="M5 8v12a2 2 0 002 2h8a2 2 0 002-2V8"/></svg>
+    <span class="lbl" id="lbl-stops" style="color:#52525b">Stops</span>
+  </button>
+</nav>
+
+<div class="overlay" id="pack-overlay">
+  <div class="overlay-bg" onclick="closeDrawer()"></div>
+  <div class="drawer">
+    <div class="drawer-handle"><div></div></div>
+    <div class="drawer-head">
+      <div>
+        <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10a4 4 0 014-4h8a4 4 0 014 4v10a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M9 6V4a2 2 0 012-2h2a2 2 0 012 2v2"/><path d="M8 21v-5a2 2 0 012-2h4a2 2 0 012 2v5"/></svg> Packing List</h2>
+        <p id="pack-count-label">0 of 20 packed</p>
+      </div>
+      <button class="btn-icon" onclick="closeDrawer()" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    <div id="pack-list" style="padding:16px 20px 40px"></div>
+  </div>
+</div>
+
+<script>
+// ── SVG Icon helper ──
+const IC={
+  beer:c=>`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 11h1a3 3 0 010 6h-1"/><path d="M9 12v6"/><path d="M13 12v6"/><path d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 010-5c.78 0 1.57.5 2.5.5S9.44 3 11 3s2 .5 3 .5 1.72-.5 2.5-.5a2.5 2.5 0 010 5c-.78 0-1.5-.5-2.5-.5z"/><path d="M5 8v12a2 2 0 002 2h8a2 2 0 002-2V8"/></svg>`,
+  tree:c=>`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m17 14 3 3.3a1 1 0 01-.7 1.7H4.7a1 1 0 01-.7-1.7L7 14"/><path d="m17 10 3 3.3a1 1 0 01-.7 1.7H4.7a1 1 0 01-.7-1.7L7 10"/><path d="m17 6 3 3.3a1 1 0 01-.7 1.7H4.7a1 1 0 01-.7-1.7L7 6"/><line x1="12" x2="12" y1="22" y2="19"/></svg>`,
+  foot:c=>`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 11-4 0z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 104 0z"/></svg>`,
+  clock:c=>`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`,
+  phone:c=>`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.11 2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>`,
+  globe:c=>`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10A15.3 15.3 0 0112 2z"/></svg>`,
+  pin:c=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1116 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+  alert:c=>`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  info:c=>`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`,
+  utensils:c=>`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>`,
+  check:c=>`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
+  chev:c=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
+  train:c=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="M8 19l-2 3"/><path d="M18 22l-2-3"/></svg>`,
+};
+
+// ── DATA ──
+const B=[
+{id:1,day:1,type:"brewery",name:"Brauerei-Gasthof Höhn",loc:"Memmelsdorf",drink:"Görchla (famous dark beer) or classic Helles.",fact:"Located right in the center of the village along the main road, setting a perfect tone for the start.",avoid:"Check hours for Thursdays; rural breweries sometimes take early week days off.",q:"Brauerei+Höhn+Memmelsdorf",price:"€€",hours:"11:30–22:00 (Closed Mon/Tue)",phone:"+49 951 406140",web:"brauerei-hoehn.de"},
+{id:2,day:1,type:"keller",name:"Höhn's Keller",loc:"Memmelsdorf",drink:"A fresh draft in the shade.",fact:"The dedicated outdoor summer Keller for Höhn (on Meedensdorfer Str).",avoid:"Weather dependent. If it's raining on Day 1, stay inside the main inn.",q:"Höhn's+Keller+Memmelsdorf",price:"€",hours:"Seasonal / Weather dependent",phone:"+49 951 406140",web:"brauerei-hoehn.de"},
+{id:3,day:1,type:"brewery",name:"Brauereigasthof Drei Kronen",loc:"Memmelsdorf",drink:"Stöffla (incredible unbunged Kellerbier).",fact:"History dating back to 1308, situated exactly in front of the town church.",avoid:"No days off here! Kitchen open till 9 PM on Thu/Fri.",q:"Brauereigasthof+Drei+Kronen+Memmelsdorf",price:"€€",hours:"11:00–22:30",phone:"+49 951 944330",web:"drei-kronen.de"},
+{id:4,day:1,type:"brewery",name:"Brauerei-Gasthof Wagner",loc:"Merkendorf",drink:"Unspundetes Lager (Unbunged, 5.3%).",fact:"A brewery of considerable size for such a small village. Their unbunged lager is famously smooth.",avoid:"Pace yourself, you still have two more villages today.",q:"Brauerei+Wagner+Merkendorf",price:"€",hours:"09:00–23:00 (Closed Mon)",phone:"+49 9542 7434",web:"brauerei-wagner.de"},
+{id:5,day:1,type:"brewery",name:"Brauerei-Gasthof Hummel",loc:"Merkendorf",drink:"Räucherla (Smoked beer) or Kellerbier.",fact:"Proudly brewing according to the 1516 purity law with their own well water.",avoid:"Closed on Tuesdays, so your Thursday hike is perfectly safe!",q:"Brauerei+Hummel+Merkendorf",price:"€",hours:"10:00–22:00 (Closed Tue)",phone:"+49 9542 1222",web:"brauerei-hummel.de"},
+{id:6,day:1,type:"brewery",name:"Brauerei-Gasthof Göller",loc:"Drosendorf",drink:"Göller Lagerbier.",fact:"A classic, hyper-local village stop that breaks up the walk to Schammelsdorf.",avoid:"Smaller operation, definitely ensure you have cash here.",q:"Brauerei+Göller+Drosendorf",price:"€",hours:"Variable (Call ahead)",phone:"+49 9505 464",web:"brauerei-goeller.de"},
+{id:7,day:1,type:"brewery",name:"Brauerei-Gasthof Knoblach",loc:"Schammelsdorf",drink:"Ungespundetes Lagerbier and fruit distillates.",fact:"Founded in 1880. Sits where the trail meets the 1920-km Fränkischer Marienweg. Look for the Osterbrunnen!",avoid:"Gets incredibly crowded with locals in the late afternoon.",q:"Brauerei+Knoblach+Schammelsdorf",price:"€",hours:"14:30–22:00 (Closed Mon/Tue)",phone:"+49 9505 267",web:"brauerei-knoblach.de"},
+{id:8,day:2,type:"brewery",name:"Brauerei Hönig / Zur Post",loc:"Tiefenellern",drink:"Posthörndla (an amber smoked beer).",fact:"Owned by the Hönig family since 1778. Stunning half-timbered masterpiece.",avoid:"Don't drink too fast on an empty stomach after that 2-hour hike; order food!",q:"Brauerei+Hönig+Tiefenellern",price:"€",hours:"09:30–22:00 (Closed Wed)",phone:"+49 9505 80110",web:"brauerei-hoenig.de"},
+{id:9,day:2,type:"keller",name:"Hönig's Biergarten",loc:"Tiefenellern",drink:"More Posthörndla!",fact:"Located right behind the inn, shaded by massive old trees.",avoid:"If it's sunny, seating goes fast.",q:"Brauerei+Hönig+Tiefenellern",price:"€",hours:"Summer months, nice weather",phone:"+49 9505 80110",web:"brauerei-hoenig.de"},
+{id:10,day:2,type:"brewery",name:"Brauerei Reh",loc:"Lohndorf",drink:"Reh-Bier Pils or Ellertaler Landbier.",fact:"Features beautiful, tiny copper brewing kettles.",avoid:"Cash only! (A recurring theme).",q:"Brauerei+Reh+Lohndorf",price:"€",hours:"Variable (Closed Mon/Tue)",phone:"+49 9505 269",web:"brauerei-reh.de"},
+{id:11,day:2,type:"brewery",name:"Brauerei-Gasthof Hölzlein",loc:"Lohndorf",drink:"Hölzlein Vollbier.",fact:"Deeply embedded in the local culture, a classic village tavern.",avoid:"Often take Mon/Tue off, but your Friday visit is perfectly clear.",q:"Brauerei+Hölzlein+Lohndorf",price:"€",hours:"10:00-22:00 (Closed Mon/Tue)",phone:"+49 9505 1335",web:"brauerei-hoelzlein.de"},
+{id:12,day:2,type:"brewery",name:"brandholz brauerei",loc:"Melkendorf",drink:"Check their rotating craft-style local brews.",fact:"A much smaller microbrewery compared to the giant historic inns.",avoid:"Taproom hours are very limited. You may just be buying a bottle to-go.",q:"brandholz+brauerei+Melkendorf",price:"€€",hours:"Limited taproom hours",phone:"+49 176 81335552",web:"brandholz-brauerei.de"},
+{id:13,day:3,type:"brewery",name:"Brauerei Krug",loc:"Geisfeld",drink:"Krug Lager (darker, malty country beer).",fact:"Legendary for massive portions of Schäuferla (roasted pork shoulder).",avoid:"The food portions will put you to sleep if you still have 5 km to go.",q:"Brauerei+Krug+Geisfeld",price:"€",hours:"09:00–22:00 (Closed Wed)",phone:"+49 9505 1319",web:"brauerei-krug.de"},
+{id:14,day:3,type:"brewery",name:"Brauerei-Gasthof Griess",loc:"Geisfeld",drink:"Griess Kellerbier.",fact:"Completely unfiltered perfection. One of the best Kellerbiers on the trail.",avoid:"Don't spend too much time inside the tavern, because the Keller is next...",q:"Brauerei+Griess+Geisfeld",price:"€",hours:"15:00+ (Closed Mon/Tue)",phone:"+49 9505 1528",web:"brauerei-griess.de"},
+{id:15,day:3,type:"keller",name:"Griess-Keller",loc:"Geisfeld",drink:"Kellerbier fresh from the barrel.",fact:"One of the most authentic, beautiful outdoor cellars in the region.",avoid:"It's a short walk down Kellerweg outside the village, don't miss the turn!",q:"Griess+Keller+Geisfeld",price:"€",hours:"15:00+ (Closed Mon/Tue)",phone:"+49 9505 1528",web:"brauerei-griess.de"},
+{id:16,day:3,type:"brewery",name:"Brauerei-Gasthof Sauer",loc:"Roßdorf",drink:"Roßdorfer Urbräu.",fact:"Roßdorf is full of historic half-timbered farms. Sauer makes salad dressing using their own non-alcoholic Weizenbier!",avoid:"Usually closed on Mondays, but your Saturday arrival is perfect.",q:"Brauerei+Sauer+Roßdorf",price:"€",hours:"09:00–22:00 (Closed Mon)",phone:"+49 9543 1485",web:"brauerei-sauer.de"},
+{id:17,day:3,type:"keller",name:"Roßdorfer Felsenkeller",loc:"Roßdorf",drink:"Urbräu.",fact:"A dramatic stone setting where beer was historically cooled.",avoid:"Usually only opens in the late afternoon/evening.",q:"Roßdorfer+Felsenkeller",price:"€",hours:"16:00+ (Summer only)",phone:"+49 9543 1485",web:"brauerei-sauer.de"},
+{id:18,day:3,type:"keller",name:"Schwanenkeller",loc:"Strullendorf",drink:"Your Victory Beer!",fact:"The official finish line beer garden right before you hit the train station.",avoid:"Getting too comfortable and missing your check-in at the guesthouse!",q:"Schwanenkeller+Strullendorf",price:"€",hours:"15:30+ (Summer only)",phone:"+49 9543 44020",web:"schwanen-keller.de"},
+];
+
+const RD=[
+{day:1,title:"The Northern Bump",km:"~11.5 km",date:"April 16",color:"amber",
+ vibe:"Steady sipping — you hit a village every 2.5 to 3 km. Finish at Knoblach, then take the easy 2 km downhill into your Litzendorf basecamp to drop your bags.",
+ villages:[{n:"Memmelsdorf",s:3,d:null,tag:"Start"},{n:"Merkendorf",s:2,d:"2.5 km"},{n:"Drosendorf",s:1,d:"3 km"},{n:"Schammelsdorf",s:1,d:"2.5 km"},{n:"Litzendorf",s:0,d:"2 km",tag:"Basecamp"}]},
+{day:2,title:"High Ridge Circle",km:"~14.0 km",date:"April 17",color:"emerald",
+ vibe:"Earn your beer! Leave heavy bags at the hotel. Hike 2 hours through the scenic dry mountain ridge, reward yourself at Tiefenellern, then hit a new brewery every 20-30 min on the flat valley walk home.",
+ villages:[{n:"Litzendorf",s:0,d:null,tag:"Start"},{n:"Ridge Hike",s:0,d:"~6 km",tag:"No stops"},{n:"Tiefenellern",s:2,d:"—"},{n:"Lohndorf",s:2,d:"2 km"},{n:"Melkendorf",s:1,d:"1.5 km"},{n:"Litzendorf",s:0,d:"1.5 km",tag:"Return"}]},
+{day:3,title:"The Southern Push",km:"~9.5 km",date:"April 18",color:"blue",
+ vibe:"The victory lap! Grab your bags, buy bottled souvenir beers with your canvas tote, and coast into your historic Strullendorf guesthouse next to the train station.",
+ villages:[{n:"Litzendorf",s:0,d:null,tag:"Start"},{n:"Geisfeld",s:3,d:"3 km"},{n:"Roßdorf am Forst",s:2,d:"3.5 km"},{n:"Strullendorf",s:1,d:"3 km",tag:"Finish"}]},
+];
+
+const PK=[
+{cat:"Essentials",items:["Cash (Euros — strictly needed!)","Power Bank & Cable (for Komoot)","Deutschland-Ticket & ID"]},
+{cat:"Pharmacy & Toiletries",items:["Tick / Insect Repellent","Blister Plasters (Compeed)","Paracetamol (No Ibuprofen)","Gaviscon / Antacids","Electrolyte Powder Packets","Travel-Sized Toothbrush/Paste/Deo"]},
+{cat:"Clothing",items:["1 Lightweight Rain Jacket","1 Light Fleece or Sweater","2-3 Breathable T-Shirts","1 'Evening' Outfit (clean shirt/pants)","3-4 Pairs Hiking Socks","3-4 Pairs Underwear"]},
+{cat:"Gear & Footwear",items:["Foamy Jogging Shoes (Worn on feet)","1-Liter Water Bottle","Canvas Tote Bag (souvenir beers Day 3)","2-3 Granola Bars (Day 2 ridge hike)","Sunglasses & Small Sunscreen"]},
+];
+
+const DC={amber:"#f59e0b",emerald:"#10b981",blue:"#3b82f6"};
+const DBG={amber:"rgba(245,158,11,.08)",emerald:"rgba(16,185,129,.08)",blue:"rgba(59,130,246,.08)"};
+const DBD={amber:"rgba(245,158,11,.2)",emerald:"rgba(16,185,129,.2)",blue:"rgba(59,130,246,.2)"};
+
+let totalPack=PK.reduce((s,g)=>s+g.items.length,0);
+
+// ── LOAD STATE ──
+function ls(k,v){if(v!==undefined)localStorage.setItem(k,JSON.stringify(v));else try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+
+function getVisited(){return new Set(ls('bt_visited')||[])}
+function setVisited(s){ls('bt_visited',[...s])}
+function getNotes(){return ls('bt_notes')||{}}
+function setNotes(n){ls('bt_notes',n)}
+function getPacked(){return new Set(ls('bt_packed')||[])}
+function setPacked(s){ls('bt_packed',[...s])}
+
+// ── RENDER ──
+function init(){
+  renderRoute();
+  renderStops();
+  renderPack();
+  updateCount();
+  updatePackBadge();
+}
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  window.scrollTo(0,0);
+  const ac='#f59e0b',in_='#52525b';
+  document.getElementById('ic-route').setAttribute('stroke',t==='route'?ac:in_);
+  document.getElementById('ic-route').setAttribute('stroke-width',t==='route'?'2.5':'2');
+  document.getElementById('lbl-route').style.color=t==='route'?ac:in_;
+  document.getElementById('ic-stops').setAttribute('stroke',t==='stops'?ac:in_);
+  document.getElementById('ic-stops').setAttribute('stroke-width',t==='stops'?'2.5':'2');
+  document.getElementById('lbl-stops').style.color=t==='stops'?ac:in_;
+}
+
+function updateCount(){
+  document.getElementById('vcount').textContent=getVisited().size;
+}
+
+function updatePackBadge(){
+  const c=getPacked().size;
+  const b=document.getElementById('pack-badge');
+  if(c>0){b.style.display='flex';b.textContent=c}else{b.style.display='none'}
+}
+
+// ── ROUTE TAB ──
+function renderRoute(){
+  const el=document.getElementById('tab-route');
+  let h='';
+  RD.forEach(d=>{
+    const c=DC[d.color];
+    h+=`<div class="day-card"><div class="day-head" style="border-left:3px solid ${c}">
+      <div class="tag" style="color:${c}">Day ${d.day} — ${d.date}</div>
+      <h2>${d.title}</h2><div class="km">${d.km}</div></div>
+      <div class="vtl" style="border-left:3px solid ${c}">`;
+    d.villages.forEach((v,i)=>{
+      const active=v.s>0;
+      const dotBg=active?c:'#3f3f46';
+      const dotSh=active?`0 0 8px ${DBD[d.color]}`:'none';
+      const last=i===d.villages.length-1;
+      h+=`<div class="vtl-row"><div class="vtl-track">
+        <div class="vtl-dot" style="background:${dotBg};border:2px solid ${active?c:'#52525b'};box-shadow:${dotSh}"></div>
+        ${!last?'<div class="vtl-line"></div>':''}
+      </div><div class="vtl-content" style="padding-bottom:${!last?'8px':'0'}">
+        <div style="display:flex;align-items:center;flex-wrap:wrap">
+          <span class="vtl-name" style="color:${active?'#fafafa':'#71717a'}">${v.n}</span>
+          ${v.tag?`<span class="vtl-tag" style="color:${c};background:${DBG[d.color]};border:1px solid ${DBD[d.color]}">${v.tag}</span>`:''}
+          ${v.s>0?`<span class="vtl-stops">${v.s} stop${v.s>1?'s':''}</span>`:''}
+        </div>
+        ${v.d&&i>0?`<div class="vtl-dist">${IC.foot('#52525b')} ${v.d}</div>`:''}
+      </div></div>`;
+    });
+    h+=`</div><div class="day-vibe" style="border-left:3px solid ${c}"><p>${d.vibe}</p></div></div>`;
+  });
+  // Day 4
+  h+=`<div class="day4"><div class="sub">${IC.train('#71717a')}<span>Day 4 — April 19</span></div>
+    <h2>Departure</h2><p class="desc">Wake up in Strullendorf, walk to the S-Bahn, 7-minute train into Bamberg Central for your ICE home.</p></div>`;
+  el.innerHTML=h;
+}
+
+// ── STOPS TAB ──
+function renderStops(){
+  const el=document.getElementById('tab-stops');
+  const visited=getVisited();
+  const notes=getNotes();
+  let h=`<div style="position:relative;padding-bottom:16px"><div class="stops-line"></div>
+    <p class="stops-hint">Tap any card to expand</p>`;
+  let cDay='',cLoc='';
+  B.forEach(b=>{
+    if(b.day!==cDay||b.loc!==cLoc){
+      cDay=b.day;cLoc=b.loc;
+      const dc_=b.day===1?'amber':b.day===2?'emerald':'blue';
+      h+=`<div class="loc-marker"><div class="loc-dot"><div></div></div>
+        <div class="loc-pill"><span style="color:${DC[dc_]}">Day ${b.day}</span><span class="sep"></span><span>${b.loc}</span></div></div>`;
+    }
+    const isBrew=b.type==='brewery';
+    const dc_=b.day===1?'amber':b.day===2?'emerald':'blue';
+    const accent=isBrew?DC[dc_]:'#10b981';
+    const acBg=isBrew?DBG[dc_]:'rgba(16,185,129,.08)';
+    const vis=visited.has(b.id);
+    const note=notes[b.id]||'';
+    const icon=isBrew?IC.beer(accent):IC.tree(accent);
+    h+=`<div class="bcard${vis?' visited':''}" id="card${b.id}">
+      <div class="bcard-hdr" style="background:${acBg}" onclick="toggleCard(${b.id})">
+        <div class="cb${vis?' on':''}" id="cb${b.id}" onclick="event.stopPropagation();toggleVisit(${b.id})">${vis?IC.check('#000'):''}</div>
+        <div style="flex:1;min-width:0">
+          <div class="bcard-title">${icon}<h3 style="color:${accent}">${b.name}</h3></div>
+          <p class="bcard-loc">${b.loc}</p>
+        </div>
+        <div class="bcard-chev" id="chev${b.id}">${IC.chev('#52525b')}</div>
+      </div>
+      <div class="bcard-body" id="body${b.id}">
+        <div class="tags">
+          <span class="tag-pill"><span style="font-size:13px;font-weight:800">€</span> ${b.price}</span>
+          <span class="tag-pill">${IC.clock('#a1a1aa')} ${b.hours}</span>
+          <a class="tag-pill" href="tel:${b.phone.replace(/\s+/g,'')}">${IC.phone('#60a5fa')} ${b.phone}</a>
+          ${b.web?`<a class="tag-pill" href="https://${b.web}" target="_blank">${IC.globe('#60a5fa')} Web</a>`:''}
+        </div>
+        <div class="info-block"><div class="lbl">${IC.utensils('#a1a1aa')}<span>Order</span></div><p>${b.drink}</p></div>
+        <div class="info-block"><div class="lbl">${IC.info('#a1a1aa')}<span>Nice to know</span></div><p>${b.fact}</p></div>
+        <div class="warn">${IC.alert('#f87171')}<div><div class="wlbl">Heads up</div><p>${b.avoid}</p></div></div>
+        <a class="maps-btn" href="https://maps.google.com/?q=${b.q}" target="_blank" style="background:${accent}">${IC.pin('#000')} Open in Maps</a>
+        <textarea class="note" id="note${b.id}" oninput="saveNote(${b.id})" placeholder="Your notes...">${note}</textarea>
+      </div>
+    </div>`;
+  });
+  h+='</div>';
+  el.innerHTML=h;
+}
+
+function toggleCard(id){
+  const body=document.getElementById('body'+id);
+  const chev=document.getElementById('chev'+id);
+  const open=body.classList.contains('open');
+  // close all others
+  document.querySelectorAll('.bcard-body.open').forEach(el=>{el.classList.remove('open');});
+  document.querySelectorAll('.bcard-chev').forEach(el=>{el.style.transform='rotate(0)'});
+  if(!open){body.classList.add('open');chev.style.transform='rotate(180deg)'}
+}
+
+function toggleVisit(id){
+  const v=getVisited();
+  v.has(id)?v.delete(id):v.add(id);
+  setVisited(v);
+  const card=document.getElementById('card'+id);
+  const cb=document.getElementById('cb'+id);
+  if(v.has(id)){card.classList.add('visited');cb.classList.add('on');cb.innerHTML=IC.check('#000')}
+  else{card.classList.remove('visited');cb.classList.remove('on');cb.innerHTML=''}
+  updateCount();
+}
+
+function saveNote(id){
+  const n=getNotes();
+  n[id]=document.getElementById('note'+id).value;
+  setNotes(n);
+}
+
+// ── PACKING DRAWER ──
+function renderPack(){
+  const el=document.getElementById('pack-list');
+  const packed=getPacked();
+  let h='';
+  PK.forEach((g,gi)=>{
+    h+=`<div class="pack-group"><p class="cat">${g.cat}</p>`;
+    g.items.forEach((item,ii)=>{
+      const k=gi+'_'+ii;
+      const done=packed.has(k);
+      h+=`<div class="pack-item${done?' done':''}" id="pi_${k}" onclick="togglePack('${k}')">
+        <div class="pcb${done?' on':''}" id="pcb_${k}">${done?IC.check('#000'):''}</div>
+        <span class="txt">${item}</span></div>`;
+    });
+    h+='</div>';
+  });
+  el.innerHTML=h;
+  updatePackLabel();
+}
+
+function togglePack(k){
+  const p=getPacked();
+  p.has(k)?p.delete(k):p.add(k);
+  setPacked(p);
+  const done=p.has(k);
+  const row=document.getElementById('pi_'+k);
+  const cb=document.getElementById('pcb_'+k);
+  if(done){row.classList.add('done');cb.classList.add('on');cb.innerHTML=IC.check('#000')}
+  else{row.classList.remove('done');cb.classList.remove('on');cb.innerHTML=''}
+  updatePackLabel();
+  updatePackBadge();
+}
+
+function updatePackLabel(){
+  const c=getPacked().size;
+  document.getElementById('pack-count-label').textContent=c+' of '+totalPack+' packed';
+  document.getElementById('prog-fill').style.width=(c/totalPack*100)+'%';
+}
+
+function openDrawer(){document.getElementById('pack-overlay').classList.add('open')}
+function closeDrawer(){document.getElementById('pack-overlay').classList.remove('open')}
+
+window.onload=init;
+</script>
+</body>
+</html>
